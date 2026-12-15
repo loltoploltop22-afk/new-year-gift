@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С Новым Годом! Подарки под ёлкой</title>
+    <!-- Подключаем Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключаем шрифты Inter и праздничный акцентный шрифт -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marck+Script&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Базовые настройки страницы и глубокий тёмно-синий градиент */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 25%, #16284c 0%, #0b152b 55%, #060b19 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            margin: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Декоративный шрифт для заголовка */
+        .font-festive {
+            font-family: 'Marck Script', cursive;
+        }
+
+        /* Золотистое свечение заголовка */
+        .gold-glow {
+            text-shadow: 0 0 18px rgba(251, 191, 36, 0.55), 0 0 40px rgba(245, 158, 11, 0.25);
+        }
+
+        /* Мягкое свечение звезды на ёлке */
+        .star-glow {
+            filter: drop-shadow(0 0 12px rgba(253, 224, 71, 0.9));
+            animation: starPulse 2.8s ease-in-out infinite;
+        }
+
+        @keyframes starPulse {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.8)); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 0 20px rgba(253, 224, 71, 1)); }
+        }
+
+        /* Анимация мерцания огоньков гирлянды */
+        .light-bulb {
+            animation: twinkle 2s infinite ease-in-out;
+        }
+        .light-bulb:nth-child(2n) { animation-delay: 0.4s; animation-duration: 2.3s; }
+        .light-bulb:nth-child(3n) { animation-delay: 0.9s; animation-duration: 1.8s; }
+        .light-bulb:nth-child(4n) { animation-delay: 1.3s; animation-duration: 2.6s; }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.35; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.18); }
+        }
+
+        /* Интерактивные коробки подарков */
+        .gift-box-wrapper {
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+        }
+
+        /* Лёгкое покачивание закрытой коробки при наведении или периодически */
+        .gift-box-wrapper:not(.opened):not(.locked):hover {
+            transform: translateY(-6px) scale(1.04);
+        }
+
+        .gift-box-wrapper:not(.opened):not(.locked) .gift-svg {
+            animation: gentleWobble 3.6s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        /* Заблокированная коробка до наступления времени по МСК */
+        .gift-box-wrapper.locked {
+            opacity: 0.88;
+        }
+        .gift-box-wrapper.locked:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Анимация тряски при нажатии на закрытый раньше времени подарок */
+        .shake-box {
+            animation: lockShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes lockShake {
+            10%, 90% { transform: translate3d(-2px, 0, 0) rotate(-1deg); }
+            20%, 80% { transform: translate3d(4px, 0, 0) rotate(2deg); }
+            30%, 50%, 70% { transform: translate3d(-5px, 0, 0) rotate(-2deg); }
+            40%, 60% { transform: translate3d(5px, 0, 0) rotate(2deg); }
+        }
+
+        /* Тряска при попытке открыть закрытый по таймеру подарок */
+        .gift-shake {
+            animation: lockedShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        @keyframes lockedShake {
+            10%, 90% { transform: translate3d(-2px, 0, 0) rotate(-2deg); }
+            20%, 80% { transform: translate3d(3px, 0, 0) rotate(2deg); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0) rotate(-3deg); }
+            40%, 60% { transform: translate3d(4px, 0, 0) rotate(3deg); }
+        }
+
+        /* Крышка подарка: плавный переход при открытии */
+        .gift-lid {
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: 50% 80%;
+        }
+
+        /* Состояние в момент анимации открытия */
+        .gift-box-wrapper.opening .gift-lid {
+            transform: translateY(-34px) rotate(-18deg) scale(1.05);
+        }
+
+        /* Состояние уже открытой коробки (крышка остаётся приоткрытой набок) */
+        .gift-box-wrapper.opened .gift-lid {
+            transform: translate(12px, -16px) rotate(14deg);
+        }
+
+        .gift-box-wrapper.opened {
+            filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.35));
+        }
+
+        .gift-box-wrapper.opened:hover {
+            transform: translateY(-4px) scale(1.03);
+        }
+
+        /* Вступительный экран-открытка (изначально виден поверх всего) */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: radial-gradient(circle at 50% 35%, rgba(22, 40, 76, 0.96) 0%, rgba(8, 15, 34, 0.98) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        #intro-overlay.intro-closing {
+            opacity: 0;
+            transform: scale(1.03);
+            pointer-events: none;
+        }
+
+        #intro-overlay.intro-hidden {
+            display: none !important;
+        }
+
+        /* Надёжные анимации появления элементов открытки */
+        @keyframes introFadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(22px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .intro-anim-1 {
+            animation: introFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+        }
+        .intro-anim-2 {
+            animation: introFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+        }
+        .intro-anim-3 {
+            animation: introFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+        }
+
+        /* Всплывающее уведомление (тост) */
+        #toast-notification {
+            transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .toast-hidden {
+            opacity: 0;
+            transform: translate(-50%, -18px);
+            pointer-events: none;
+        }
+
+        /* Анимация появления модального окна */
+        .modal-backdrop {
+            transition: opacity 0.3s ease;
+        }
+        .modal-card {
+            transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+        }
+        .modal-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .modal-hidden .modal-card {
+            transform: scale(0.85) translateY(20px);
+            opacity: 0;
+        }
+
+        /* Стеклянные карточки */
+        .glass-panel {
+            background: rgba(15, 28, 56, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        /* Вступительный экран-интро */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: radial-gradient(circle at 50% 35%, rgba(22, 40, 76, 0.96) 0%, rgba(6, 11, 25, 0.98) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        #intro-overlay.hidden-intro {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .intro-animate-item {
+            animation: introSlideUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .intro-delay-1 { animation-delay: 0.1s; }
+        .intro-delay-2 { animation-delay: 0.25s; }
+        .intro-delay-3 { animation-delay: 0.4s; }
+
+        @keyframes introSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(22px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-between px-4 py-6 sm:py-8">
+
+    <!-- Вступительный экран с поздравлением при первом входе -->
+    <div id="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+        <div class="relative w-full max-w-lg rounded-3xl glass-panel border border-amber-400/30 p-7 sm:p-10 text-center shadow-[0_25px_70px_rgba(0,0,0,0.85)]">
+            <div class="intro-animate-item text-5xl sm:text-6xl mb-4 select-none">🎄✨</div>
+            <h2 id="intro-title" class="intro-animate-item intro-delay-1 font-festive text-5xl sm:text-6xl text-amber-300 gold-glow mb-4">
+                С Новым Годом!
+            </h2>
+            <p id="intro-text" class="intro-animate-item intro-delay-2 text-slate-200 text-sm sm:text-base leading-relaxed mb-7">
+                Загрузка поздравления...
+            </p>
+            <button id="intro-close-btn" type="button" onclick="closeIntroOverlay()"
+                class="intro-animate-item intro-delay-3 w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-bold text-base sm:text-lg shadow-[0_10px_30px_rgba(245,158,11,0.4)] active:scale-95 transition cursor-pointer">
+                🎁 Открыть ёлку и подарки
+            </button>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление (Toast) для подсказок и блокировки по времени -->
+    <div id="toast-banner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-300 w-[92%] max-w-md">
+        <div class="glass-panel border border-amber-400/40 rounded-2xl px-4 py-3 text-center text-xs sm:text-sm text-amber-100 shadow-2xl">
+            <span id="toast-message">Подарок пока закрыт!</span>
+        </div>
+    </div>
+
+    <!-- Фоновый Canvas для падающего снега и конфетти при открытии подарков -->
+    <canvas id="effects-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Верхняя панель: кнопка повторного просмотра открытки и кнопка мелодии -->
+    <header class="relative z-10 w-full max-w-2xl flex justify-between items-center gap-2 mb-2">
+        <button id="open-intro-btn" type="button" onclick="openIntroOverlay()"
+            class="glass-panel flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-slate-200 hover:bg-white/10 active:scale-95 transition shadow-lg">
+            <span>💌</span>
+            <span>Открытка</span>
+        </button>
+
+        <button id="music-toggle" type="button"
+            class="glass-panel flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-amber-200 hover:bg-white/10 active:scale-95 transition shadow-lg">
+            <span id="music-icon" class="text-base">🔇</span>
+            <span id="music-label">Включить мелодию</span>
+        </button>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="relative z-10 w-full max-w-2xl flex flex-col items-center text-center my-auto">
+        
+        <!-- Заголовок и блок поздравления -->
+        <section class="w-full mb-4 sm:mb-6">
+            <h1 id="greeting-title" class="font-festive text-5xl sm:text-6xl md:text-7xl text-amber-300 gold-glow mb-3 tracking-wide">
+                С Новым Годом!
+            </h1>
+            <div class="glass-panel rounded-2xl p-4 sm:p-5 shadow-xl max-w-xl mx-auto">
+                <p id="greeting-text" class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                    Дружище, с наступающим! Пусть новый год принесёт побольше крутых каток, ярких эмоций, здоровья и исполнения всех планов. Под ёлкой тебя ждут 3 небольших подгона — нажимай на каждую коробку и забирай!
+                </p>
+            </div>
+        </section>
+
+        <!-- Секция с SVG-ёлкой и 3 интерактивными подарками под ней -->
+        <section class="relative w-full max-w-md flex flex-col items-center mt-1 mb-4">
+            
+            <!-- Стилизованная многоярусная новогодняя ёлка (SVG) -->
+            <div class="relative w-64 sm:w-72 md:w-80 select-none pointer-events-none">
+                <svg viewBox="0 0 320 360" class="w-full h-auto overflow-visible drop-shadow-[0_18px_28px_rgba(0,0,0,0.65)]">
+                    <defs>
+                        <!-- Градиенты хвои -->
+                        <linearGradient id="treeGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#1e6f50"/>
+                            <stop offset="100%" stop-color="#0d3b2e"/>
+                        </linearGradient>
+                        <linearGradient id="treeGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#288560"/>
+                            <stop offset="100%" stop-color="#114737"/>
+                        </linearGradient>
+                        <linearGradient id="treeGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#349e73"/>
+                            <stop offset="100%" stop-color="#165743"/>
+                        </linearGradient>
+                        <!-- Градиент ствола -->
+                        <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#4a2c18"/>
+                            <stop offset="50%" stop-color="#6b4023"/>
+                            <stop offset="100%" stop-color="#382011"/>
+                        </linearGradient>
+                        <!-- Градиент золотой звезды -->
+                        <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="50%" stop-color="#f59e0b"/>
+                            <stop offset="100%" stop-color="#d97706"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Мягкое сияние позади ёлки -->
+                    <ellipse cx="160" cy="210" rx="115" ry="125" fill="rgba(52, 211, 153, 0.08)" />
+
+                    <!-- Ствол -->
+                    <rect x="142" y="295" width="36" height="45" rx="6" fill="url(#trunkGrad)" />
+
+                    <!-- Нижний ярус веток -->
+                    <path d="M160 155 L50 298 Q160 318 270 298 Z" fill="url(#treeGrad1)" />
+                    <!-- Средний ярус веток -->
+                    <path d="M160 95 L72 222 Q160 240 248 222 Z" fill="url(#treeGrad2)" />
+                    <!-- Верхний ярус веток -->
+                    <path d="M160 42 L98 145 Q160 160 222 145 Z" fill="url(#treeGrad3)" />
+
+                    <!-- Нити гирлянды (полупрозрачные дуги) -->
+                    <path d="M115 125 Q160 142 205 125" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" />
+                    <path d="M90 198 Q160 222 230 198" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" />
+                    <path d="M68 275 Q160 304 252 275" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" />
+
+                    <!-- Ёлочные шары -->
+                    <circle cx="132" cy="112" r="7" fill="#ef4444" />
+                    <circle cx="130" cy="110" r="2" fill="#fca5a5" />
+
+                    <circle cx="185" cy="128" r="6.5" fill="#fbbf24" />
+                    <circle cx="183" cy="126" r="2" fill="#fef3c7" />
+
+                    <circle cx="115" cy="182" r="8" fill="#3b82f6" />
+                    <circle cx="112" cy="179" r="2.5" fill="#93c5fd" />
+
+                    <circle cx="165" cy="172" r="7.5" fill="#ec4899" />
+                    <circle cx="163" cy="170" r="2" fill="#f9a8d4" />
+
+                    <circle cx="206" cy="195" r="8" fill="#f59e0b" />
+                    <circle cx="203" cy="192" r="2.5" fill="#fde68a" />
+
+                    <circle cx="95" cy="262" r="9" fill="#ef4444" />
+                    <circle cx="92" cy="259" r="2.5" fill="#fca5a5" />
+
+                    <circle cx="152" cy="252" r="8.5" fill="#a855f7" />
+                    <circle cx="149" cy="249" r="2.5" fill="#d8b4fe" />
+
+                    <circle cx="215" cy="265" r="9" fill="#38bdf8" />
+                    <circle cx="212" cy="262" r="2.5" fill="#bae6fd" />
+
+                    <!-- Мерцающие огоньки гирлянды -->
+                    <g>
+                        <circle class="light-bulb" cx="122" cy="128" r="4" fill="#fde047" />
+                        <circle class="light-bulb" cx="148" cy="133" r="4" fill="#f43f5e" />
+                        <circle class="light-bulb" cx="174" cy="133" r="4" fill="#38bdf8" />
+                        <circle class="light-bulb" cx="198" cy="127" r="4" fill="#4ade80" />
+
+                        <circle class="light-bulb" cx="100" cy="202" r="4.5" fill="#f43f5e" />
+                        <circle class="light-bulb" cx="130" cy="209" r="4.5" fill="#fde047" />
+                        <circle class="light-bulb" cx="160" cy="211" r="4.5" fill="#c084fc" />
+                        <circle class="light-bulb" cx="190" cy="208" r="4.5" fill="#38bdf8" />
+                        <circle class="light-bulb" cx="220" cy="201" r="4.5" fill="#fde047" />
+
+                        <circle class="light-bulb" cx="78" cy="279" r="5" fill="#4ade80" />
+                        <circle class="light-bulb" cx="112" cy="287" r="5" fill="#38bdf8" />
+                        <circle class="light-bulb" cx="145" cy="291" r="5" fill="#fde047" />
+                        <circle class="light-bulb" cx="178" cy="291" r="5" fill="#f43f5e" />
+                        <circle class="light-bulb" cx="212" cy="287" r="5" fill="#c084fc" />
+                        <circle class="light-bulb" cx="242" cy="279" r="5" fill="#fde047" />
+                    </g>
+
+                    <!-- Золотая звезда на макушке -->
+                    <g class="star-glow" style="transform-origin: 160px 34px;">
+                        <polygon points="160,10 167,26 184,28 171,39 175,56 160,47 145,56 149,39 136,28 153,26"
+                                 fill="url(#starGrad)" stroke="#fef9c3" stroke-width="1"/>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Снежный сугроб под ёлкой и подарками -->
+            <div class="w-full max-w-sm h-6 bg-gradient-to-b from-slate-200/20 to-transparent rounded-full blur-md -mt-4 pointer-events-none"></div>
+
+            <!-- Контейнер для 3 интерактивных подарочных коробок -->
+            <div id="gifts-container" class="relative z-20 -mt-10 sm:-mt-12 grid grid-cols-3 gap-2 sm:gap-5 w-full max-w-md px-1">
+                <!-- Коробки генерируются скриптом на основе массива GIFTS_DATA -->
+            </div>
+
+            <!-- Подсказка под коробками -->
+            <p id="hint-text" class="mt-4 text-xs sm:text-sm text-amber-200/90 bg-amber-500/10 border border-amber-400/20 px-4 py-1.5 rounded-full">
+                ⏳ Каждый подарок откроется строго по московскому времени (МСК)
+            </p>
+        </section>
+    </main>
+
+    <!-- Модальное окно с содержимым подарка -->
+    <div id="gift-modal" class="modal-backdrop modal-hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="modal-card relative w-full max-w-md rounded-3xl bg-gradient-to-b from-slate-900 to-[#0c162d] border border-amber-400/30 p-6 sm:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.85)] text-center">
+            
+            <!-- Кнопка закрытия (крестик в углу) -->
+            <button id="modal-close-x" type="button" aria-label="Закрыть"
+                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white transition">
+                ✕
+            </button>
+
+            <!-- Бейдж / Иконка подарка -->
+            <div id="modal-badge" class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-3xl shadow-inner">
+                🎁
+            </div>
+
+            <!-- Номер подарка -->
+            <span id="modal-tag" class="inline-block text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1">
+                Подарок #1
+            </span>
+
+            <!-- Название подарка -->
+            <h2 id="modal-title" class="text-xl sm:text-2xl font-bold text-white mb-2">
+                Название подарка
+            </h2>
+
+            <!-- Описание -->
+            <p id="modal-description" class="text-sm sm:text-base text-slate-300 leading-relaxed mb-5">
+                Описание подарка и инструкция, как его активировать.
+            </p>
+
+            <!-- Блок с промокодом (показывается, если у подарка указан промокод) -->
+            <div id="promo-section" class="mb-5 text-left">
+                <label class="block text-xs text-slate-400 mb-1.5 ml-1">Твой промокод / ключ:</label>
+                <div class="flex items-center justify-between gap-2 bg-slate-950/90 border border-slate-700/80 rounded-2xl p-2 pl-3.5">
+                    <code id="modal-promo-code" class="text-amber-300 font-mono font-semibold text-sm sm:text-base tracking-wider select-all truncate">
+                        NEWYEAR-2027
+                    </code>
+                    <button id="copy-promo-btn" type="button"
+                        class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-semibold text-xs sm:text-sm transition shadow">
+                        Скопировать код
+                    </button>
+                </div>
+            </div>
+
+            <!-- Кнопки действий -->
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <a id="modal-link-btn" href="#" target="_blank" rel="noopener noreferrer"
+                    class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-emerald-950/50 active:scale-95 transition flex items-center justify-center gap-2">
+                    <span>Забрать подарок</span>
+                    <span>↗</span>
+                </a>
+                <button id="modal-close-btn" type="button"
+                    class="py-3 px-5 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 font-medium text-sm sm:text-base active:scale-95 transition">
+                    Закрыть
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Подвал -->
+    <footer class="relative z-10 text-center text-xs text-slate-500 mt-4">
+        Сделано специально для тебя 🎄 С Новым Годом!
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * НАСТРОЙКИ ОТКРЫТКИ И ПОДАРКОВ (РЕДАКТИРУЙ ЗДЕСЬ)
+         * Просто замени тексты, промокоды, ссылки и время открытия на свои!
+         * ============================================================================
+         */
+        const CARD_CONFIG = {
+            introTitle: "С Наступающим!",
+            introText: "Дружище, этот новогодний уголок сделан специально для тебя! Пусть новый год принесёт крутые победы, море позитива и исполнение всех задумок. Нажимай на кнопку ниже — под ёлкой тебя ждут 3 подарка с таймером по Москве!",
+            title: "С Новым Годом!",
+            greetingText: "Дружище, с наступающим! Пусть новый год принесёт побольше крутых каток, ярких эмоций, здоровья и исполнения всех планов. Под ёлкой тебя ждут 3 подарка — каждый откроется в своё время по МСК!",
+            hintAllOpened: "🎉 Все подарки открыты! Можешь нажать на любую коробку снова, чтобы пересмотреть код."
+        };
+
+        const GIFTS_DATA = [
+            {
+                id: 1,
+                tag: "Подарок #1",
+                badge: "🎮",
+                title: "Секретный лут для игры",
+                description: "Небольшой игровой бонус на старт нового года. Активируй код в лаунчере или на сайте по кнопке ниже!",
+                promoCode: "NEWYEAR-2027-GIFT1", // Оставь пустым "", если для этого подарка промокод не нужен
+                linkUrl: "https://store.steampowered.com/", // Вставь сюда свою ссылку
+                linkText: "Перейти к активации",
+                // Дата и время открытия по Москве (UTC+3): 20 декабря 2026 в 00:00 МСК
+                unlockTimeMSK: "2026-12-20T00:00:00+03:00",
+                colors: {
+                    boxMain: "#dc2626",
+                    boxDark: "#991b1b",
+                    lidMain: "#ef4444",
+                    ribbon: "#fbbf24",
+                    ribbonShadow: "#d97706"
+                }
+            },
+            {
+                id: 2,
+                tag: "Подарок #2",
+                badge: "🎧",
+                title: "Подписка или внутриигровой набор",
+                description: "Чтобы вечера в новом году были ещё уютнее и веселее. Забирай по ссылке и вводи промокод!",
+                promoCode: "FROST-BONUS-2027",
+                linkUrl: "https://example.com",
+                linkText: "Забрать по ссылке",
+                // Дата и время открытия по Москве (UTC+3): 25 декабря 2026 в 00:00 МСК
+                unlockTimeMSK: "2026-12-25T00:00:00+03:00",
+                colors: {
+                    boxMain: "#059669",
+                    boxDark: "#065f46",
+                    lidMain: "#10b981",
+                    ribbon: "#f1f5f9",
+                    ribbonShadow: "#94a3b8"
+                }
+            },
+            {
+                id: 3,
+                tag: "Подарок #3",
+                badge: "🚀",
+                title: "Главный сюрприз под ёлкой",
+                description: "Третий подгон для хорошего настроения! Спасибо за крутой год, дальше — больше.",
+                promoCode: "LUCKY-STAR-777",
+                linkUrl: "https://example.com",
+                linkText: "Открыть ссылку",
+                // Дата и время открытия по Москве (UTC+3): 30 декабря 2026 в 00:00 МСК
+                unlockTimeMSK: "2026-12-30T00:00:00+03:00",
+                colors: {
+                    boxMain: "#2563eb",
+                    boxDark: "#1e40af",
+                    lidMain: "#3b82f6",
+                    ribbon: "#fbbf24",
+                    ribbonShadow: "#d97706"
+                }
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * БЕЗОПАСНОЕ ХРАНИЛИЩЕ (НЕ ЛОМАЕТСЯ В ПЕСОЧНИЦАХ И ПРИВАТНОМ РЕЖИМЕ)
+         * ============================================================================
+         */
+        const STORAGE_INTRO_KEY = 'ny_intro_seen_2027';
+        const STORAGE_OPENED_KEY = 'ny_opened_gifts_2027';
+
+        function safeStorageGet(key) {
+            try {
+                return window.localStorage.getItem(key);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function safeStorageSet(key, value) {
+            try {
+                window.localStorage.setItem(key, value);
+            } catch (e) {
+                // Игнорируем ошибку, если localStorage заблокирован окружением
+            }
+        }
+
+        /**
+         * ============================================================================
+         * ВСТУПИТЕЛЬНАЯ АНИМАЦИЯ-ОТКРЫТКА (ИНТРО)
+         * ============================================================================
+         */
+        let introHideTimeout = null;
+
+        function closeIntroOverlay() {
+            const overlay = document.getElementById('intro-overlay');
+            if (!overlay) return;
+
+            // Мгновенно отключаем перехват кликов и запускаем плавное растворение
+            overlay.style.pointerEvents = 'none';
+            overlay.classList.add('hidden-intro');
+
+            // Сохраняем отметку о просмотре (безопасно)
+            safeStorageSet(STORAGE_INTRO_KEY, '1');
+
+            // Салют из центра экрана и праздничный перезвон (внутри try/catch)
+            try {
+                if (typeof spawnConfettiBurst === 'function') {
+                    spawnConfettiBurst(window.innerWidth / 2, window.innerHeight / 2, 70);
+                }
+            } catch (e) {}
+
+            try {
+                if (typeof playChimeSound === 'function') {
+                    playChimeSound();
+                }
+            } catch (e) {}
+
+            if (introHideTimeout) clearTimeout(introHideTimeout);
+            introHideTimeout = setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 460);
+        }
+
+        function openIntroOverlay() {
+            const overlay = document.getElementById('intro-overlay');
+            if (!overlay) return;
+
+            if (introHideTimeout) clearTimeout(introHideTimeout);
+            overlay.style.display = 'flex';
+            overlay.style.pointerEvents = 'auto';
+
+            // Перезапускаем анимацию появления элементов внутри открытки
+            const animItems = overlay.querySelectorAll('.intro-animate-item');
+            animItems.forEach((el) => {
+                el.style.animation = 'none';
+                void el.offsetHeight; // принудительный reflow
+                el.style.animation = '';
+            });
+
+            requestAnimationFrame(() => {
+                overlay.classList.remove('hidden-intro');
+            });
+        }
+
+        // Инициализация текстов открытки и проверка первого входа
+        document.getElementById('intro-title').textContent = CARD_CONFIG.introTitle;
+        document.getElementById('intro-text').textContent = CARD_CONFIG.introText;
+        document.getElementById('greeting-title').textContent = CARD_CONFIG.title;
+        document.getElementById('greeting-text').textContent = CARD_CONFIG.greetingText;
+
+        const introCloseBtn = document.getElementById('intro-close-btn');
+        if (introCloseBtn) {
+            introCloseBtn.addEventListener('click', closeIntroOverlay);
+        }
+
+        // Если пользователь уже видел интро ранее, сразу скрываем оверлей
+        if (safeStorageGet(STORAGE_INTRO_KEY) === '1') {
+            const overlay = document.getElementById('intro-overlay');
+            if (overlay) {
+                overlay.classList.add('hidden-intro');
+                overlay.style.display = 'none';
+            }
+        }
+
+        /**
+         * ============================================================================
+         * ЛОГИКА ПОДАРКОВ И ТАЙМЕРА ПО МОСКОВСКОМУ ВРЕМЕНИ (UTC+3)
+         * ============================================================================
+         */
+        const giftsContainer = document.getElementById('gifts-container');
+        const openedGiftsSet = new Set();
+        let activeGift = null;
+        let toastTimeout = null;
+
+        // Восстанавливаем ранее открытые подарки из хранилища
+        try {
+            const savedOpened = JSON.parse(safeStorageGet(STORAGE_OPENED_KEY) || '[]');
+            if (Array.isArray(savedOpened)) {
+                savedOpened.forEach((id) => openedGiftsSet.add(id));
+            }
+        } catch (e) {}
+
+        function showToast(message) {
+            const banner = document.getElementById('toast-banner');
+            const msgEl = document.getElementById('toast-message');
+            if (!banner || !msgEl) return;
+
+            msgEl.textContent = message;
+            banner.classList.remove('opacity-0', '-translate-y-3');
+            banner.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.remove('opacity-100', 'translate-y-0');
+                banner.classList.add('opacity-0', '-translate-y-3');
+            }, 3400);
+        }
+
+        function isGiftUnlocked(gift) {
+            if (!gift.unlockTimeMSK) return true;
+            const unlockTimestamp = Date.parse(gift.unlockTimeMSK);
+            if (isNaN(unlockTimestamp)) return true;
+            return Date.now() >= unlockTimestamp;
+        }
+
+        function formatRemainingTime(ms) {
+            if (ms <= 0) return 'Доступен!';
+            const totalSec = Math.floor(ms / 1000);
+            const days = Math.floor(totalSec / 86400);
+            const hours = Math.floor((totalSec % 86400) / 3600);
+            const minutes = Math.floor((totalSec % 3600) / 60);
+            const seconds = totalSec % 60;
+
+            const pad = (n) => String(n).padStart(2, '0');
+            if (days > 0) {
+                return `${days}д ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+            }
+            return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        }
+
+        function formatMoscowDate(isoString) {
+            try {
+                const date = new Date(isoString);
+                return date.toLocaleString('ru-RU', {
+                    timeZone: 'Europe/Moscow',
+                    day: 'numeric',
+                    month: 'long',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }) + ' МСК';
+            } catch (e) {
+                return isoString;
+            }
+        }
+
+        // Генерация SVG-коробок под ёлкой
+        function renderGiftBoxes() {
+            giftsContainer.innerHTML = '';
+
+            GIFTS_DATA.forEach((gift, index) => {
+                const unlocked = isGiftUnlocked(gift);
+                const alreadyOpened = openedGiftsSet.has(gift.id);
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'gift-box-wrapper flex flex-col items-center';
+                if (!unlocked) wrapper.classList.add('locked');
+                if (alreadyOpened && unlocked) wrapper.classList.add('opened');
+                wrapper.dataset.giftId = gift.id;
+
+                const c = gift.colors;
+                wrapper.innerHTML = `
+                    <div class="relative w-24 h-24 sm:w-28 sm:h-28">
+                        <svg viewBox="0 0 120 120" class="gift-svg w-full h-full overflow-visible drop-shadow-[0_10px_14px_rgba(0,0,0,0.6)]">
+                            <!-- Тень под коробкой -->
+                            <ellipse cx="60" cy="112" rx="44" ry="7" fill="rgba(0,0,0,0.45)" />
+                            
+                            <!-- Основной корпус коробки -->
+                            <rect x="22" y="48" width="76" height="62" rx="6" fill="${c.boxMain}" />
+                            <!-- Боковая тень для объёма -->
+                            <rect x="74" y="48" width="24" height="62" rx="4" fill="${c.boxDark}" opacity="0.45" />
+                            
+                            <!-- Вертикальная лента на коробке -->
+                            <rect x="52" y="48" width="16" height="62" fill="${c.ribbon}" />
+                            
+                            <!-- Тень от крышки -->
+                            <rect x="22" y="48" width="76" height="6" fill="rgba(0,0,0,0.22)" />
+
+                            <!-- Крышка и бант (анимируемая группа) -->
+                            <g class="gift-lid">
+                                <!-- Левая петля банта -->
+                                <path d="M60 32 C42 12, 26 26, 48 34 Z" fill="${c.ribbon}" stroke="${c.ribbonShadow}" stroke-width="1.5"/>
+                                <!-- Правая петля банта -->
+                                <path d="M60 32 C78 12, 94 26, 72 34 Z" fill="${c.ribbon}" stroke="${c.ribbonShadow}" stroke-width="1.5"/>
+                                <!-- Узелок банта -->
+                                <circle cx="60" cy="32" r="5.5" fill="${c.ribbonShadow}" />
+                                
+                                <!-- Сама крышка -->
+                                <rect x="17" y="33" width="86" height="17" rx="5" fill="${c.lidMain}" />
+                                <!-- Лента на крышке -->
+                                <rect x="52" y="33" width="16" height="17" fill="${c.ribbon}" />
+                            </g>
+                        </svg>
+                        <!-- Иконка замочка поверх закрытой коробки -->
+                        <div class="lock-badge ${unlocked ? 'hidden' : 'flex'} absolute inset-0 items-center justify-center pointer-events-none">
+                            <span class="w-8 h-8 rounded-full bg-slate-950/80 border border-amber-400/40 flex items-center justify-center text-sm shadow-lg">🔒</span>
+                        </div>
+                    </div>
+                    <span class="gift-label mt-1 text-[11px] sm:text-xs font-medium ${alreadyOpened && unlocked ? 'text-amber-300 border-amber-400/30' : 'text-slate-300 border-white/10'} bg-slate-900/75 border px-2 py-0.5 rounded-full whitespace-nowrap">
+                        ${alreadyOpened && unlocked ? '✓ Открыт' : (unlocked ? `🎁 Подарок #${index + 1}` : '⏳ Загрузка...')}
+                    </span>
+                `;
+
+                wrapper.addEventListener('click', (e) => handleGiftClick(gift, wrapper, e));
+                giftsContainer.appendChild(wrapper);
+            });
+
+            updateCountdowns();
+            checkAllOpenedHint();
+        }
+
+        function updateCountdowns() {
+            const now = Date.now();
+            GIFTS_DATA.forEach((gift, index) => {
+                const wrapper = giftsContainer.querySelector(`[data-gift-id="${gift.id}"]`);
+                if (!wrapper) return;
+
+                const label = wrapper.querySelector('.gift-label');
+                const lockBadge = wrapper.querySelector('.lock-badge');
+                const unlockTimestamp = Date.parse(gift.unlockTimeMSK);
+                const diff = unlockTimestamp - now;
+
+                if (diff <= 0) {
+                    if (wrapper.classList.contains('locked')) {
+                        wrapper.classList.remove('locked');
+                        if (lockBadge) lockBadge.classList.add('hidden');
+                        if (label && !openedGiftsSet.has(gift.id)) {
+                            label.textContent = `🎁 Подарок #${index + 1}`;
+                            label.classList.add('text-amber-200', 'border-amber-400/40');
+                        }
+                    }
+                } else if (label) {
+                    label.textContent = `🔒 ${formatRemainingTime(diff)}`;
+                }
+            });
+        }
+
+        function checkAllOpenedHint() {
+            if (openedGiftsSet.size === GIFTS_DATA.length) {
+                const hintEl = document.getElementById('hint-text');
+                if (hintEl) {
+                    hintEl.textContent = CARD_CONFIG.hintAllOpened;
+                }
+            }
+        }
+
+        // Обработка нажатия на коробку
+        function handleGiftClick(gift, wrapperElement) {
+            // Если время по МСК ещё не наступило — трясём коробку и показываем подсказку
+            if (!isGiftUnlocked(gift)) {
+                playLockedSound();
+                wrapperElement.classList.remove('shake-box');
+                void wrapperElement.offsetWidth;
+                wrapperElement.classList.add('shake-box');
+                showToast(`🔒 Подарок откроется ${formatMoscowDate(gift.unlockTimeMSK)}`);
+                return;
+            }
+
+            const isFirstOpen = !openedGiftsSet.has(gift.id);
+
+            // Проигрываем звуковой эффект «дзинь»
+            playChimeSound();
+
+            // Получаем координаты центра коробки для вылета конфетти
+            const rect = wrapperElement.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 3;
+
+            if (isFirstOpen) {
+                openedGiftsSet.add(gift.id);
+                safeStorageSet(STORAGE_OPENED_KEY, JSON.stringify(Array.from(openedGiftsSet)));
+                wrapperElement.classList.add('opening');
+
+                // Запускаем салют из искр и конфетти
+                spawnConfettiBurst(originX, originY, 55);
+
+                // Обновляем подпись под коробкой
+                const label = wrapperElement.querySelector('.gift-label');
+                if (label) {
+                    label.textContent = '✓ Открыт';
+                    label.classList.remove('text-slate-300');
+                    label.classList.add('text-amber-300', 'border-amber-400/30');
+                }
+
+                checkAllOpenedHint();
+
+                // Небольшая задержка, чтобы пользователь успел увидеть отлёт крышки перед открытием карточки
+                setTimeout(() => {
+                    wrapperElement.classList.remove('opening');
+                    wrapperElement.classList.add('opened');
+                    openGiftModal(gift);
+                }, 460);
+            } else {
+                // Повторное открытие: лёгкий салют и сразу показываем карточку
+                spawnConfettiBurst(originX, originY, 22);
+                openGiftModal(gift);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * МОДАЛЬНОЕ ОКНО ПОДАРКА И КОПИРОВАНИЕ ПРОМОКОДА
+         * ============================================================================
+         */
+        const modal = document.getElementById('gift-modal');
+        const modalBadge = document.getElementById('modal-badge');
+        const modalTag = document.getElementById('modal-tag');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDescription = document.getElementById('modal-description');
+        const promoSection = document.getElementById('promo-section');
+        const modalPromoCode = document.getElementById('modal-promo-code');
+        const copyPromoBtn = document.getElementById('copy-promo-btn');
+        const modalLinkBtn = document.getElementById('modal-link-btn');
+
+        function openGiftModal(gift) {
+            activeGift = gift;
+            resetCopyButton();
+
+            modalBadge.textContent = gift.badge || '🎁';
+            modalTag.textContent = gift.tag || `Подарок #${gift.id}`;
+            modalTitle.textContent = gift.title;
+            modalDescription.textContent = gift.description;
+
+            // Настройка блока с промокодом
+            if (gift.promoCode && gift.promoCode.trim() !== '') {
+                promoSection.classList.remove('hidden');
+                modalPromoCode.textContent = gift.promoCode.trim();
+            } else {
+                promoSection.classList.add('hidden');
+            }
+
+            // Настройка кнопки-ссылки
+            if (gift.linkUrl && gift.linkUrl.trim() !== '') {
+                modalLinkBtn.classList.remove('hidden');
+                modalLinkBtn.href = gift.linkUrl.trim();
+                modalLinkBtn.querySelector('span').textContent = gift.linkText || 'Перейти по ссылке';
+            } else {
+                modalLinkBtn.classList.add('hidden');
+            }
+
+            modal.classList.remove('modal-hidden');
+        }
+
+        function closeGiftModal() {
+            modal.classList.add('modal-hidden');
+        }
+
+        function resetCopyButton() {
+            copyPromoBtn.textContent = 'Скопировать код';
+            copyPromoBtn.classList.remove('bg-emerald-400', 'text-slate-950');
+            copyPromoBtn.classList.add('bg-amber-500');
+        }
+
+        // Копирование промокода в буфер обмена (надёжный метод через execCommand + fallback)
+        copyPromoBtn.addEventListener('click', () => {
+            if (!activeGift || !activeGift.promoCode) return;
+            const textToCopy = activeGift.promoCode.trim();
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch (err) {
+                copied = false;
+            }
+            document.body.removeChild(tempInput);
+
+            if (!copied && navigator.clipboard) {
+                navigator.clipboard.writeText(textToCopy).catch(() => {});
+            }
+
+            copyPromoBtn.textContent = 'Скопировано! ✓';
+            copyPromoBtn.classList.remove('bg-amber-500');
+            copyPromoBtn.classList.add('bg-emerald-400');
+
+            setTimeout(() => {
+                resetCopyButton();
+            }, 2500);
+        });
+
+        // Закрытие модального окна по кнопкам, фону и клавише Escape
+        document.getElementById('modal-close-x').addEventListener('click', closeGiftModal);
+        document.getElementById('modal-close-btn').addEventListener('click', closeGiftModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeGiftModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('modal-hidden')) {
+                closeGiftModal();
+            }
+        });
+
+        /**
+         * ============================================================================
+         * HTML5 CANVAS: ПАДАЮЩИЙ СНЕГ И ИСКРЫ/КОНФЕТТИ ПРИ ОТКРЫТИИ ПОДАРКА
+         * ============================================================================
+         */
+        const canvas = document.getElementById('effects-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = 0;
+        let height = 0;
+        let snowflakes = [];
+        let confettiParticles = [];
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        function initSnowflakes() {
+            const count = Math.min(90, Math.floor((window.innerWidth * window.innerHeight) / 11000));
+            snowflakes = [];
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 2.6 + 1,
+                    speedY: Math.random() * 0.85 + 0.35,
+                    speedX: Math.random() * 0.5 - 0.25,
+                    opacity: Math.random() * 0.55 + 0.25,
+                    swayOffset: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function spawnConfettiBurst(x, y, amount) {
+            const palette = ['#fbbf24', '#ef4444', '#10b981', '#38bdf8', '#f472b6', '#ffffff'];
+            for (let i = 0; i < amount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 6.5 + 2.5;
+                confettiParticles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * velocity,
+                    vy: Math.sin(angle) * velocity - 3.5,
+                    size: Math.random() * 6 + 3,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 12,
+                    alpha: 1,
+                    gravity: 0.16
+                });
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Отрисовка снежинок
+            for (let i = 0; i < snowflakes.length; i++) {
+                const s = snowflakes[i];
+                s.y += s.speedY;
+                s.x += s.speedX + Math.sin(s.y * 0.015 + s.swayOffset) * 0.25;
+
+                if (s.y > height + 5) {
+                    s.y = -5;
+                    s.x = Math.random() * width;
+                }
+                if (s.x > width + 5) s.x = -5;
+                if (s.x < -5) s.x = width + 5;
+
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${s.opacity})`;
+                ctx.fill();
+            }
+
+            // Отрисовка частиц конфетти при открытии подарка
+            for (let i = confettiParticles.length - 1; i >= 0; i--) {
+                const p = confettiParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.vx *= 0.98;
+                p.rotation += p.rotationSpeed;
+                p.alpha -= 0.014;
+
+                if (p.alpha <= 0) {
+                    confettiParticles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animateCanvas);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+        });
+
+        /**
+         * ============================================================================
+         * WEB AUDIO API: ЗВУК ОТКРЫТИЯ ПОДАРКА И ФОНОВАЯ МЕЛОДИЯ JINGLE BELLS
+         * (Работает автономно без внешних аудиофайлов)
+         * ============================================================================
+         */
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let melodyTimeout = null;
+
+        function ensureAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Лёгкий глухой звук «тук-тук» при клике на заблокированный подарок
+        function playLockedSound() {
+            try {
+                ensureAudioContext();
+                const times = [0, 0.11];
+                times.forEach((offset, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    const startFreq = idx === 0 ? 150 : 120;
+                    osc.frequency.setValueAtTime(startFreq, audioCtx.currentTime + offset);
+                    osc.frequency.exponentialRampToValueAtTime(65, audioCtx.currentTime + offset + 0.08);
+
+                    gain.gain.setValueAtTime(0.001, audioCtx.currentTime + offset);
+                    gain.gain.linearRampToValueAtTime(0.12, audioCtx.currentTime + offset + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + 0.09);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(audioCtx.currentTime + offset);
+                    osc.stop(audioCtx.currentTime + offset + 0.1);
+                });
+            } catch (e) {
+                // Игнорируем, если браузер заблокировал аудио
+            }
+        }
+
+        // Волшебный перезвон «дзинь» при клике на открытый подарок
+        function playChimeSound() {
+            try {
+                ensureAudioContext();
+                const notes = [587.33, 880, 1174.66, 1567.98]; // D5, A5, D6, G6
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.06);
+
+                    gain.gain.setValueAtTime(0.001, audioCtx.currentTime + idx * 0.06);
+                    gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + idx * 0.06 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + idx * 0.06 + 0.55);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(audioCtx.currentTime + idx * 0.06);
+                    osc.stop(audioCtx.currentTime + idx * 0.06 + 0.6);
+                });
+            } catch (e) {
+                // Игнорируем, если браузер заблокировал аудио
+            }
+        }
+
+        // Ноты мелодии Jingle Bells (частота в Гц, длительность в мс)
+        const JINGLE_BELLS = [
+            [329.63, 260], [329.63, 260], [329.63, 520],
+            [329.63, 260], [329.63, 260], [329.63, 520],
+            [329.63, 260], [392.00, 260], [261.63, 360], [293.66, 180], [329.63, 850],
+            [349.23, 260], [349.23, 260], [349.23, 360], [349.23, 180],
+            [349.23, 260], [329.63, 260], [329.63, 260], [329.63, 140], [329.63, 140],
+            [329.63, 260], [293.66, 260], [293.66, 260], [329.63, 260], [293.66, 520], [392.00, 520]
+        ];
+
+        function playMelodyStep(stepIndex) {
+            if (!isMusicPlaying) return;
+            const [freq, duration] = JINGLE_BELLS[stepIndex % JINGLE_BELLS.length];
+
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+                const sec = duration / 1000;
+                gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.045, audioCtx.currentTime + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + sec * 0.95);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + sec);
+            } catch (e) {}
+
+            const pauseBetweenLoops = (stepIndex % JINGLE_BELLS.length === JINGLE_BELLS.length - 1) ? 900 : 40;
+            melodyTimeout = setTimeout(() => {
+                playMelodyStep(stepIndex + 1);
+            }, duration + pauseBetweenLoops);
+        }
+
+        const musicToggleBtn = document.getElementById('music-toggle');
+        const musicIcon = document.getElementById('music-icon');
+        const musicLabel = document.getElementById('music-label');
+
+        musicToggleBtn.addEventListener('click', () => {
+            ensureAudioContext();
+            isMusicPlaying = !isMusicPlaying;
+
+            if (isMusicPlaying) {
+                musicIcon.textContent = '🎵';
+                musicLabel.textContent = 'Выключить мелодию';
+                musicToggleBtn.classList.add('border-amber-400/50', 'bg-amber-500/15');
+                playMelodyStep(0);
+            } else {
+                musicIcon.textContent = '🔇';
+                musicLabel.textContent = 'Включить мелодию';
+                musicToggleBtn.classList.remove('border-amber-400/50', 'bg-amber-500/15');
+                if (melodyTimeout) clearTimeout(melodyTimeout);
+            }
+        });
+
+        // Запуск при загрузке страницы
+        window.onload = function () {
+            resizeCanvas();
+            initSnowflakes();
+            renderGiftBoxes();
+            animateCanvas();
+            setInterval(updateCountdowns, 1000);
+        };
+    </script>
+</body>
+</html>
